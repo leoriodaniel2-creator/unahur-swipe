@@ -1,10 +1,10 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>UNAHUR Swipe</title>
-    <meta name="description" content="Conect? con gente de la UNAHUR. Arm? tu perfil, explor? y hac? match." />
+    <meta name="description" content="Conectá con gente de la UNAHUR. Armá tu perfil, explorá y hacé match." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
@@ -13,7 +13,7 @@
     <div id="app" class="app">
       <header class="topbar">
         <div class="brand">
-          <span class="brand-mark" aria-hidden="true">?</span>
+          <span class="brand-mark" aria-hidden="true">&#9829;</span>
           <div class="brand-text">
             <p class="brand-kicker">UNAHUR</p>
             <h1 class="brand-title">SWIPE</h1>
@@ -24,15 +24,15 @@
 
       <nav class="tabs" aria-label="Secciones">
         <button class="tab active" data-tab="perfil" type="button">
-          <span class="tab-icon" aria-hidden="true">??</span>
+          <span class="tab-icon" aria-hidden="true">&#128100;</span>
           <span class="tab-label">Mi Perfil</span>
         </button>
         <button class="tab" data-tab="explorar" type="button">
-          <span class="tab-icon" aria-hidden="true">??</span>
+          <span class="tab-icon" aria-hidden="true">&#128269;</span>
           <span class="tab-label">Explorar</span>
         </button>
         <button class="tab" data-tab="matches" type="button">
-          <span class="tab-icon" aria-hidden="true">??</span>
+          <span class="tab-icon" aria-hidden="true">&#128172;</span>
           <span class="tab-label">Matches</span>
           <span class="badge" id="matches-badge" aria-label="cantidad de matches">0</span>
         </button>
@@ -59,13 +59,13 @@
 
               <form id="profile-form" class="form" autocomplete="off">
                 <label class="field">
-                  <span class="field-label">Apodo <span class="field-hint">(c?mo te van a ver)</span></span>
+                  <span class="field-label">Apodo <span class="field-hint">(c&#243;mo te van a ver)</span></span>
                   <input class="input" type="text" id="field-apodo" name="apodo" maxlength="24" placeholder="Ej: Lu, Tincho, Fefi..." required />
                 </label>
 
                 <label class="field">
                   <span class="field-label">Carrera</span>
-                  <input class="input" type="text" id="field-carrera" name="carrera" maxlength="60" placeholder="Ej: Inform?tica, Enfermer?a..." />
+                  <input class="input" type="text" id="field-carrera" name="carrera" maxlength="60" placeholder="Ej: Inform&#225;tica, Enfermer&#237;a..." />
                 </label>
 
                 <fieldset class="field">
@@ -100,7 +100,7 @@
                     <span class="field-label">Bio</span>
                     <span class="char-count" id="bio-count">0/140</span>
                   </div>
-                  <textarea class="input input-textarea" id="field-bio" name="bio" maxlength="140" rows="3" placeholder="Algo corto sobre vos. Qu? curs?s, qu? te copa, qu? m?sica escuch?s..."></textarea>
+                  <textarea class="input input-textarea" id="field-bio" name="bio" maxlength="140" rows="3" placeholder="Algo corto sobre vos. Qu&#233; curs&#225;s, qu&#233; te copa, qu&#233; m&#250;sica escuch&#225;s..."></textarea>
                 </label>
 
                 <label class="field">
@@ -114,7 +114,7 @@
                 <p class="form-feedback" id="profile-feedback" role="status" aria-live="polite"></p>
 
                 <button type="submit" class="btn btn-primary" id="btn-save-profile">
-                  <span class="btn-icon" aria-hidden="true">??</span> Guardar perfil
+                  <span class="btn-icon" aria-hidden="true">&#128190;</span> Guardar perfil
                 </button>
               </form>
             </div>
@@ -127,7 +127,7 @@
             <div class="panel-header">
               <p class="panel-eyebrow">// GENTE DE LA UNA</p>
               <h2 class="panel-title">Explorar</h2>
-              <p class="panel-sub">Desliz? con el coraz?n (o con el bot?n).</p>
+              <p class="panel-sub">Desliz&#225; con el coraz&#243;n (o con el bot&#243;n).</p>
             </div>
 
             <div class="explore-area" id="explore-area">
@@ -143,8 +143,8 @@
                   <pre class="ascii-face">( . _ . )</pre>
                 </div>
                 <p class="empty-title">No hay nadie por ahora</p>
-                <p class="empty-sub">Ya viste a todos o todav?a no hay perfiles nuevos. Prob? m?s tarde.</p>
-                <button class="btn btn-ghost" id="btn-refresh-explore" type="button">? Reintentar</button>
+                <p class="empty-sub">Ya viste a todos o todav&#237;a no hay perfiles nuevos. Prob&#225; m&#225;s tarde.</p>
+                <button class="btn btn-ghost" id="btn-refresh-explore" type="button">&#8634; Reintentar</button>
               </div>
 
               <div class="swipe-card hidden" id="swipe-card">
@@ -162,11 +162,11 @@
                 </div>
                 <div class="swipe-actions">
                   <button class="btn btn-pass" id="btn-pass" type="button">
-                    <span class="btn-icon" aria-hidden="true">?</span>
+                    <span class="btn-icon" aria-hidden="true">&#10005;</span>
                     <span>Pasar</span>
                   </button>
                   <button class="btn btn-like" id="btn-like" type="button">
-                    <span class="btn-icon" aria-hidden="true">?</span>
+                    <span class="btn-icon" aria-hidden="true">&#9829;</span>
                     <span>Me gusta</span>
                   </button>
                 </div>
@@ -181,7 +181,7 @@
             <div class="panel-header">
               <p class="panel-eyebrow">// CONEXIONES</p>
               <h2 class="panel-title">Matches</h2>
-              <p class="panel-sub">Gente que tambi?n te dio like. Escribile.</p>
+              <p class="panel-sub">Gente que tambi&#233;n te dio like. Escribile.</p>
             </div>
 
             <div id="matches-loading" class="explore-state">
@@ -193,10 +193,10 @@
 
             <div id="matches-empty" class="explore-state hidden">
               <div class="empty-illo" aria-hidden="true">
-                <pre class="ascii-face">( ^_^ ) ?</pre>
+                <pre class="ascii-face">( ^_^ ) &#9829;</pre>
               </div>
-              <p class="empty-title">Todav?a no hay matches</p>
-              <p class="empty-sub">Cuando vos y otra persona se den like, aparecen ac? con su Instagram.</p>
+              <p class="empty-title">Todav&#237;a no hay matches</p>
+              <p class="empty-sub">Cuando vos y otra persona se den like, aparecen ac&#225; con su Instagram.</p>
             </div>
 
             <ul class="matches-list hidden" id="matches-list" aria-label="Lista de matches"></ul>
@@ -205,21 +205,21 @@
       </main>
 
       <footer class="footer">
-        <p>Hecho con <span class="footer-heart" aria-label="amor">?</span> en la UNAHUR</p>
+        <p>Hecho con <span class="footer-heart" aria-label="amor">&#9829;</span> en la UNAHUR</p>
       </footer>
     </div>
 
     <!-- MATCH OVERLAY -->
     <div class="match-overlay hidden" id="match-overlay" role="dialog" aria-modal="true" aria-labelledby="match-title">
       <div class="match-overlay-card">
-        <p class="match-overlay-sparkles" aria-hidden="true">? ? ?</p>
+        <p class="match-overlay-sparkles" aria-hidden="true">&#10022; &#10022; &#10022;</p>
         <p class="match-overlay-eyebrow">IT'S A</p>
         <h2 class="match-overlay-title" id="match-title">MATCH!</h2>
         <div class="match-overlay-avatars">
           <div class="avatar-frame avatar-frame-sm">
             <img id="match-my-avatar" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Tu avatar" width="80" height="80" />
           </div>
-          <span class="match-overlay-heart" aria-hidden="true">?</span>
+          <span class="match-overlay-heart" aria-hidden="true">&#9829;</span>
           <div class="avatar-frame avatar-frame-sm">
             <img id="match-their-avatar" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Su avatar" width="80" height="80" />
           </div>
