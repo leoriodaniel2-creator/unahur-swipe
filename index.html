@@ -1,0 +1,243 @@
+﻿<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UNAHUR Swipe</title>
+    <meta name="description" content="ConectÃ¡ con gente de la UNAHUR. ArmÃ¡ tu perfil, explorÃ¡ y hacÃ© match." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">â™¥</span>
+          <div class="brand-text">
+            <p class="brand-kicker">UNAHUR</p>
+            <h1 class="brand-title">SWIPE</h1>
+          </div>
+        </div>
+        <p class="brand-tag" id="status-pill">conectando...</p>
+      </header>
+
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab active" data-tab="perfil" type="button">
+          <span class="tab-icon" aria-hidden="true">â—‰</span>
+          <span class="tab-label">Mi Perfil</span>
+        </button>
+        <button class="tab" data-tab="explorar" type="button">
+          <span class="tab-icon" aria-hidden="true">â—Ž</span>
+          <span class="tab-label">Explorar</span>
+        </button>
+        <button class="tab" data-tab="matches" type="button">
+          <span class="tab-icon" aria-hidden="true">â˜…</span>
+          <span class="tab-label">Matches</span>
+          <span class="badge" id="matches-badge" aria-label="cantidad de matches">0</span>
+        </button>
+      </nav>
+
+      <main class="main">
+        <!-- PERFIL -->
+        <section class="panel active" id="panel-perfil" data-panel="perfil">
+          <div class="panel-inner">
+            <div class="panel-header">
+              <p class="panel-eyebrow">// TU FICHA</p>
+              <h2 class="panel-title">Mi perfil</h2>
+              <p class="panel-sub">Esto es lo que van a ver cuando te crucen.</p>
+            </div>
+
+            <div class="profile-layout">
+              <div class="avatar-preview-card">
+                <div class="avatar-frame">
+                  <img id="avatar-preview" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Tu avatar" width="128" height="128" />
+                </div>
+                <p class="avatar-preview-name" id="preview-apodo">Tu apodo</p>
+                <p class="avatar-preview-career" id="preview-carrera">Tu carrera</p>
+              </div>
+
+              <form id="profile-form" class="form" autocomplete="off">
+                <label class="field">
+                  <span class="field-label">Apodo <span class="field-hint">(cÃ³mo te van a ver)</span></span>
+                  <input class="input" type="text" id="field-apodo" name="apodo" maxlength="24" placeholder="Ej: Lu, Tincho, Fefi..." required />
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Carrera</span>
+                  <input class="input" type="text" id="field-carrera" name="carrera" maxlength="60" placeholder="Ej: InformÃ¡tica, EnfermerÃ­a..." />
+                </label>
+
+                <fieldset class="field">
+                  <legend class="field-label">Avatar</legend>
+                  <div class="avatar-picker" id="avatar-picker">
+                    <label class="avatar-option">
+                      <input type="radio" name="avatar" value="f" />
+                      <span class="avatar-option-card">
+                        <img src="./assets/avatars/avatar-f.png" alt="" class="avatar-option-img" data-avatar-option="f" width="64" height="64" />
+                        <span class="avatar-option-label">F</span>
+                      </span>
+                    </label>
+                    <label class="avatar-option">
+                      <input type="radio" name="avatar" value="m" />
+                      <span class="avatar-option-card">
+                        <img src="./assets/avatars/avatar-m.png" alt="" class="avatar-option-img" data-avatar-option="m" width="64" height="64" />
+                        <span class="avatar-option-label">M</span>
+                      </span>
+                    </label>
+                    <label class="avatar-option">
+                      <input type="radio" name="avatar" value="n" checked />
+                      <span class="avatar-option-card">
+                        <img src="./assets/avatars/avatar-n.png" alt="" class="avatar-option-img" data-avatar-option="n" width="64" height="64" />
+                        <span class="avatar-option-label">N</span>
+                      </span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <label class="field">
+                  <div class="field-label-row">
+                    <span class="field-label">Bio</span>
+                    <span class="char-count" id="bio-count">0/140</span>
+                  </div>
+                  <textarea class="input input-textarea" id="field-bio" name="bio" maxlength="140" rows="3" placeholder="Algo corto sobre vos. QuÃ© cursÃ¡s, quÃ© te copa, quÃ© mÃºsica escuchÃ¡s..."></textarea>
+                </label>
+
+                <label class="field">
+                  <span class="field-label">Instagram <span class="field-hint">(solo se muestra si hay match)</span></span>
+                  <div class="input-with-prefix">
+                    <span class="input-prefix">@</span>
+                    <input class="input input-prefixed" type="text" id="field-instagram" name="instagram" maxlength="30" placeholder="tu.usuario" />
+                  </div>
+                </label>
+
+                <p class="form-feedback" id="profile-feedback" role="status" aria-live="polite"></p>
+
+                <button type="submit" class="btn btn-primary" id="btn-save-profile">
+                  <span class="btn-icon" aria-hidden="true">â–¸</span> Guardar perfil
+                </button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- EXPLORAR -->
+        <section class="panel" id="panel-explorar" data-panel="explorar">
+          <div class="panel-inner">
+            <div class="panel-header">
+              <p class="panel-eyebrow">// GENTE DE LA UNA</p>
+              <h2 class="panel-title">Explorar</h2>
+              <p class="panel-sub">DeslizÃ¡ con el corazÃ³n (o con el botÃ³n).</p>
+            </div>
+
+            <div class="explore-area" id="explore-area">
+              <div class="explore-state" id="explore-loading">
+                <div class="pixel-loader" aria-hidden="true">
+                  <span></span><span></span><span></span>
+                </div>
+                <p>Buscando gente...</p>
+              </div>
+
+              <div class="explore-state hidden" id="explore-empty">
+                <div class="empty-illo" aria-hidden="true">
+                  <pre class="ascii-face">( Â· _ Â· )</pre>
+                </div>
+                <p class="empty-title">No hay nadie por ahora</p>
+                <p class="empty-sub">Ya viste a todos o todavÃ­a no hay perfiles nuevos. ProbÃ¡ mÃ¡s tarde.</p>
+                <button class="btn btn-ghost" id="btn-refresh-explore" type="button">â†» Reintentar</button>
+              </div>
+
+              <div class="swipe-card hidden" id="swipe-card">
+                <div class="swipe-card-inner">
+                  <div class="swipe-card-avatar-wrap">
+                    <div class="avatar-frame avatar-frame-lg">
+                      <img id="swipe-avatar" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Avatar" width="160" height="160" />
+                    </div>
+                  </div>
+                  <div class="swipe-card-body">
+                    <p class="swipe-card-name" id="swipe-apodo">...</p>
+                    <p class="swipe-card-career" id="swipe-carrera">...</p>
+                    <p class="swipe-card-bio" id="swipe-bio"></p>
+                  </div>
+                </div>
+                <div class="swipe-actions">
+                  <button class="btn btn-pass" id="btn-pass" type="button">
+                    <span class="btn-icon" aria-hidden="true">âœ•</span>
+                    <span>Pasar</span>
+                  </button>
+                  <button class="btn btn-like" id="btn-like" type="button">
+                    <span class="btn-icon" aria-hidden="true">â™¥</span>
+                    <span>Me gusta</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MATCHES -->
+        <section class="panel" id="panel-matches" data-panel="matches">
+          <div class="panel-inner">
+            <div class="panel-header">
+              <p class="panel-eyebrow">// CONEXIONES</p>
+              <h2 class="panel-title">Matches</h2>
+              <p class="panel-sub">Gente que tambiÃ©n te dio like. Escribile.</p>
+            </div>
+
+            <div id="matches-loading" class="explore-state">
+              <div class="pixel-loader" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <p>Cargando matches...</p>
+            </div>
+
+            <div id="matches-empty" class="explore-state hidden">
+              <div class="empty-illo" aria-hidden="true">
+                <pre class="ascii-face">( Ë˜ Â³Ë˜ )â™¥</pre>
+              </div>
+              <p class="empty-title">TodavÃ­a no hay matches</p>
+              <p class="empty-sub">Cuando vos y otra persona se den like, aparecen acÃ¡ con su Instagram.</p>
+            </div>
+
+            <ul class="matches-list hidden" id="matches-list" aria-label="Lista de matches"></ul>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>hecho con <span class="footer-heart" aria-label="amor">â™¥</span> en la UNAHUR</p>
+      </footer>
+    </div>
+
+    <!-- MATCH OVERLAY -->
+    <div class="match-overlay hidden" id="match-overlay" role="dialog" aria-modal="true" aria-labelledby="match-title">
+      <div class="match-overlay-card">
+        <p class="match-overlay-sparkles" aria-hidden="true">âœ¦ âœ¦ âœ¦</p>
+        <p class="match-overlay-eyebrow">IT'S A</p>
+        <h2 class="match-overlay-title" id="match-title">MATCH!</h2>
+        <div class="match-overlay-avatars">
+          <div class="avatar-frame avatar-frame-sm">
+            <img id="match-my-avatar" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Tu avatar" width="80" height="80" />
+          </div>
+          <span class="match-overlay-heart" aria-hidden="true">â™¥</span>
+          <div class="avatar-frame avatar-frame-sm">
+            <img id="match-their-avatar" class="avatar-img" src="./assets/avatars/avatar-n.png" alt="Su avatar" width="80" height="80" />
+          </div>
+        </div>
+        <p class="match-overlay-name">Matcheaste con <span id="match-their-name" class="match-overlay-name-highlight">alguien</span></p>
+        <div class="match-overlay-ig">
+          <p class="match-overlay-ig-label">Su Instagram</p>
+          <p class="match-overlay-ig-handle" id="match-their-ig">@...</p>
+        </div>
+        <div class="match-overlay-actions">
+          <button class="btn btn-primary" id="btn-copy-match-ig" type="button">Copiar @</button>
+          <button class="btn btn-ghost" id="btn-close-match" type="button">Seguir explorando</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,36 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" shape-rendering="crispEdges">
+  <rect width="128" height="128" fill="#d6e8f6"/>
+  <rect x="16" y="104" width="96" height="24" fill="#00000022"/>
+  <!-- hair -->
+  <rect x="32" y="16" width="64" height="16" fill="#3b2a1a"/>
+  <rect x="24" y="24" width="16" height="16" fill="#3b2a1a"/>
+  <rect x="88" y="24" width="16" height="16" fill="#3b2a1a"/>
+  <rect x="32" y="24" width="64" height="16" fill="#3b2a1a"/>
+  <!-- face -->
+  <rect x="40" y="32" width="48" height="8" fill="#f2c9a0"/>
+  <rect x="32" y="40" width="64" height="40" fill="#f2c9a0"/>
+  <rect x="40" y="80" width="48" height="8" fill="#f2c9a0"/>
+  <!-- eyes -->
+  <rect x="40" y="48" width="8" height="8" fill="#2b2b2b"/>
+  <rect x="80" y="48" width="8" height="8" fill="#2b2b2b"/>
+  <rect x="48" y="48" width="8" height="8" fill="#ffffff"/>
+  <rect x="88" y="48" width="8" height="8" fill="#ffffff"/>
+  <!-- eyebrows -->
+  <rect x="40" y="42" width="12" height="3" fill="#3b2a1a"/>
+  <rect x="76" y="42" width="12" height="3" fill="#3b2a1a"/>
+  <!-- nose / mouth -->
+  <rect x="56" y="64" width="16" height="8" fill="#d99b7a"/>
+  <rect x="52" y="74" width="24" height="6" fill="#c96b6b"/>
+  <!-- shirt -->
+  <rect x="40" y="88" width="48" height="32" fill="#4a90d9"/>
+  <rect x="24" y="88" width="16" height="24" fill="#4a90d9"/>
+  <rect x="88" y="88" width="16" height="24" fill="#4a90d9"/>
+  <rect x="56" y="96" width="16" height="16" fill="#9ec9ff"/>
+  <!-- collar -->
+  <rect x="56" y="88" width="16" height="4" fill="#3a78b8"/>
+  <!-- hands -->
+  <rect x="32" y="112" width="24" height="8" fill="#f2c9a0"/>
+  <rect x="72" y="112" width="24" height="8" fill="#f2c9a0"/>
+  <!-- frame -->
+  <rect x="0" y="0" width="128" height="128" fill="none" stroke="#00000018" stroke-width="8"/>
+</svg>
