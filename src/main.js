@@ -168,15 +168,15 @@ async function ensureAuth() {
 
   if (session?.user) {
     state.user = session.user;
-    setStatus("en línea");
+    setStatus("en l?nea");
     return state.user;
   }
 
   const { data, error } = await supabase.auth.signInAnonymously();
   if (error) {
     console.error("signInAnonymously error:", error);
-    setStatus("sin conexión");
-    showToast("No se pudo iniciar sesión. Revisá la conexión.", "error");
+    setStatus("sin conexi?n");
+    showToast("No se pudo iniciar sesi?n. Revis? la conexi?n.", "error");
     throw error;
   }
   state.user = data.user;
@@ -313,19 +313,19 @@ async function saveProfile(ev) {
 
   if (error) {
     console.error("saveProfile error:", error);
-    showToast("No se pudo guardar. Intentá de nuevo.", "error");
+    showToast("No se pudo guardar. Intent? de nuevo.", "error");
     return;
   }
 
   state.profile = normalizeProfile(data);
   syncProfilePreview();
-  showToast("Perfil guardado ✦", "success");
+  showToast("Perfil guardado ?", "success");
   pulseStatus("guardado");
 }
 
 function pulseStatus(text) {
   setStatus(text);
-  setTimeout(() => setStatus("en línea"), 1800);
+  setTimeout(() => setStatus("en l?nea"), 1800);
 }
 /* -------------------------------------------------------
    Explore / Swipe
@@ -461,7 +461,7 @@ async function handleLike() {
     const isDuplicate = likeError.code === "23505" || (likeError.message || "").toLowerCase().includes("duplicate");
     if (!isDuplicate) {
       console.error("like error:", likeError);
-      showToast("No se pudo registrar el like. Intentá de nuevo.", "error");
+      showToast("No se pudo registrar el like. Intent? de nuevo.", "error");
       state.liking = false;
       likeBtn.disabled = false;
       passBtn.disabled = false;
@@ -778,7 +778,7 @@ async function init() {
   } catch {
     // Auth failed; keep UI usable but show message.
     setStatus("sin conexión");
-    $("explore-loading").innerHTML = `<p class="empty-title">No se pudo conectar</p><p class="empty-sub">Revisá la URL y la key de Supabase en el archivo <code>.env</code> y recargá.</p>`;
+    $("explore-loading").innerHTML = `<p class="empty-title">No se pudo conectar</p><p class="empty-sub">Revis? la URL y la key de Supabase en el archivo <code>.env</code> y recarg? la p?gina.</p>`;
     return;
   }
 
