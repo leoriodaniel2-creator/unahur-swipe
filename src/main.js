@@ -32,6 +32,7 @@ const state = {
   authMode: "signin",   // "signin" | "signup"
   authBusy: false,
   hydratedUserId: null, // avoids double hydration on INITIAL_SESSION + getSession
+  profileSaveSeq: 0,    // descarta hidrataciones anteriores a un guardado reciente
 };
 
 /* -------------------------------------------------------
@@ -267,9 +268,11 @@ async function hydrateUser(session) {
   }
 
   hydrationInFlight = (async () => {
+    const saveSeqAtStart = state.profileSaveSeq;
     state.hydratedUserId = user.id;
     const profile = await loadProfile();
-    if (state.user?.id !== user.id) return;
+    // Si el usuario guardó el perfil mientras se cargaba, no rehidrates encima.
+    if (state.user?.id !== user.id || state.profileSaveSeq !== saveSeqAtStart) return;
     // No sobrescribas campos existentes del perfil al rehidratar la sesión.
     populateProfileForm();
     loadMatches({ silent: true });
@@ -585,9 +588,11 @@ async function saveProfile(ev) {
   }
 
   state.profile = normalizeProfile(data);
+  state.profileSaveSeq += 1;
   syncProfilePreview();
-  // Después de guardar, pasá directo a Explorar y ocultá el formulario de edición.
-  switchTab("explorar");
+  // Éxito en Supabase: ocultar explícitamente Perfil y activar Explorar.
+  showPanel("explorar");
+  loadExploreDeck();
   showToast("Perfil guardado \u2713", "success");
   pulseStatus("guardado");
 }
@@ -976,26 +981,44 @@ function renderMatches() {
   });
 }
 /* -------------------------------------------------------
-   Tabs / navigation
+   Tabs / navigation (mutuamente excluyentes)
 ------------------------------------------------------- */
-function switchTab(tabName) {
+const TAB_NAMES = ["perfil", "explorar", "matches"];
+
+// Muestra una sola vista y oculta explícitamente las demás.
+function showPanel(tabName) {
+  const activeName = TAB_NAMES.includes(tabName) ? tabName : "perfil";
+
   document.querySelectorAll(".tab").forEach((btn) => {
-    const isActive = btn.dataset.tab === tabName;
+    const isActive = btn.dataset.tab === activeName;
     btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-selected", isActive ? "true" : "false");
+    btn.setAttribute("aria-selected", String(isActive));
+    btn.tabIndex = isActive ? 0 : -1;
   });
+
   document.querySelectorAll(".panel").forEach((panel) => {
-    panel.classList.toggle("active", panel.dataset.panel === tabName);
+    const isActive = panel.dataset.panel === activeName;
+    panel.classList.toggle("active", isActive);
+    panel.classList.toggle("hidden", !isActive);
+    panel.toggleAttribute("hidden", !isActive);
   });
-  document.querySelector(".main").scrollTop = 0;
+
+  const main = document.querySelector(".main");
+  main.scrollTo(0, 0);
+  main.scrollTop = 0;
+}
+
+function switchTab(tabName) {
+  const activeName = TAB_NAMES.includes(tabName) ? tabName : "perfil";
+  showPanel(activeName);
 
   // Lazy-load per tab
-  if (tabName === "explorar") {
+  if (activeName === "explorar") {
     // Refresh deck if empty and not already loading
     if (state.deck.length === 0 && !state.loadingExplore) {
       loadExploreDeck();
     }
-  } else if (tabName === "matches") {
+  } else if (activeName === "matches") {
     loadMatches();
   }
 }

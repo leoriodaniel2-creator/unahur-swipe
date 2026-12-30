@@ -315,9 +315,18 @@ pre {
   display: none;
 }
 
+.panel[hidden] {
+  display: none !important;
+}
+
 .panel.active {
   display: block;
   animation: panel-in 180ms ease-out;
+}
+
+/* Mientras se exige acceso, ningún panel del campus puede quedar visible. */
+body.auth-required .panel {
+  display: none !important;
 }
 
 @keyframes panel-in {
