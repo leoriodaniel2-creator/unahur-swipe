@@ -7,21 +7,31 @@ import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY;
 
-const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+// Persist and auto-refresh the email/password session across reloads.
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});
 
 /* -------------------------------------------------------
    State
 ------------------------------------------------------- */
 const state = {
-  user: null,        // auth user
-  profile: null,     // row from perfiles
-  deck: [],          // profiles to explore
+  user: null,           // authenticated email/password user
+  profile: null,        // row from perfiles
+  deck: [],             // profiles to explore
   deckIndex: 0,
-  matches: [],       // mutual match profiles
+  matches: [],          // mutual match profiles
   likedIds: new Set(),
   loadingExplore: false,
   savingProfile: false,
   liking: false,
+  authMode: "signin",   // "signin" | "signup"
+  authBusy: false,
+  hydratedUserId: null, // avoids double hydration on INITIAL_SESSION + getSession
 };
 
 /* -------------------------------------------------------
@@ -157,43 +167,286 @@ function $(id) {
 function show(el) { el.classList.remove("hidden"); }
 function hide(el) { el.classList.add("hidden"); }
 /* -------------------------------------------------------
-   Auth
+   Auth (email + contraseña, sesión persistida)
 ------------------------------------------------------- */
-async function ensureAuth() {
-  setStatus("conectando...");
-  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-  if (sessionError) {
-    console.warn("getSession error:", sessionError);
+let hydrationInFlight = null;
+
+function setAuthRequired(required) {
+  document.body.classList.toggle("auth-required", required);
+  $("btn-sign-out").classList.toggle("hidden", required);
+  if (required) setStatus("sin sesión");
+}
+
+function isEmailSession(session) {
+  return !!(session?.user && !session.user.is_anonymous && session.user.email);
+}
+
+function clearAuthError() {
+  const el = $("auth-error");
+  el.textContent = "";
+  el.classList.add("hidden");
+  el.classList.remove("auth-error-info");
+  $("auth-email").removeAttribute("aria-invalid");
+  $("auth-password").removeAttribute("aria-invalid");
+}
+
+function showAuthError(message, tone = "error") {
+  const el = $("auth-error");
+  el.textContent = message;
+  el.classList.toggle("auth-error-info", tone === "info");
+  el.classList.remove("hidden");
+}
+
+function resetPasswordVisibility() {
+  const input = $("auth-password");
+  const btn = $("auth-toggle-password");
+  input.type = "password";
+  btn.textContent = "Ver";
+  btn.setAttribute("aria-label", "Mostrar contraseña");
+  btn.setAttribute("aria-pressed", "false");
+}
+
+function clearLocalState() {
+  state.user = null;
+  state.profile = null;
+  state.deck = [];
+  state.deckIndex = 0;
+  state.matches = [];
+  state.likedIds = new Set();
+  state.loadingExplore = false;
+  state.savingProfile = false;
+  state.liking = false;
+
+  $("field-apodo").value = "";
+  $("field-carrera").value = "";
+  $("field-bio").value = "";
+  $("field-instagram").value = "";
+  const defaultAvatar = document.querySelector('input[name="avatar"][value="n"]');
+  if (defaultAvatar) defaultAvatar.checked = true;
+  syncProfilePreview();
+  updateBioCount();
+
+  $("matches-badge").textContent = "0";
+  $("matches-badge").classList.remove("has-items");
+  $("matches-list").innerHTML = "";
+  $("matches-list").classList.add("hidden");
+  $("matches-empty").classList.remove("hidden");
+  $("matches-loading").classList.add("hidden");
+  closeMatchOverlay();
+  switchTab("perfil");
+}
+
+function handleSignedOut() {
+  state.hydratedUserId = null;
+  clearLocalState();
+  setAuthRequired(true);
+}
+
+async function hydrateUser(session) {
+  if (!isEmailSession(session)) {
+    // Sesiones anónimas anteriores no cuentan: se limpian y se pide login real.
+    if (session?.user?.is_anonymous) {
+      try { await supabase.auth.signOut(); } catch (_) { /* ignore */ }
+    }
+    handleSignedOut();
+    return;
   }
 
-  if (session?.user) {
-    state.user = session.user;
-    setStatus("en línea");
-    return state.user;
-  }
-
-  const { data, error } = await supabase.auth.signInAnonymously();
-  if (error) {
-    console.error("signInAnonymously error:", error);
-    setStatus("sin conexión");
-    showToast("No se pudo iniciar sesión. Revisá la conexión.", "error");
-    throw error;
-  }
-  state.user = data.user;
+  const user = session.user;
+  state.user = user;
+  setAuthRequired(false);
   setStatus("en línea");
-  return state.user;
+  if (state.hydratedUserId === user.id) return;
+
+  if (hydrationInFlight) {
+    await hydrationInFlight;
+    return hydrateUser(session);
+  }
+
+  hydrationInFlight = (async () => {
+    state.hydratedUserId = user.id;
+    await loadProfile();
+    if (state.user?.id !== user.id) return;
+    populateProfileForm();
+    loadMatches({ silent: true });
+    loadExploreDeck();
+  })().finally(() => { hydrationInFlight = null; });
+
+  return hydrationInFlight;
+}
+
+function setupAuthListener() {
+  supabase.auth.onAuthStateChange((event, session) => {
+    if (event === "SIGNED_OUT") {
+      handleSignedOut();
+      return;
+    }
+    hydrateUser(session);
+  });
+}
+
+function setAuthMode(mode) {
+  state.authMode = mode === "signup" ? "signup" : "signin";
+  const isSignUp = state.authMode === "signup";
+  document.querySelectorAll(".auth-tab").forEach((tab) => {
+    const active = tab.dataset.authMode === state.authMode;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", String(active));
+  });
+  $("auth-submit-label").textContent = isSignUp ? "Crear cuenta" : "Iniciar sesión";
+  $("auth-password").autocomplete = isSignUp ? "new-password" : "current-password";
+  resetPasswordVisibility();
+  clearAuthError();
+}
+
+function authErrorMessage(error, mode) {
+  const text = `${error?.message || ""} ${error?.error_description || ""}`.toLowerCase();
+  const code = `${error?.code || error?.error_code || ""}`.toLowerCase();
+  const status = error?.status;
+
+  if (text.includes("at least 6 characters") || text.includes("password should be at least") || code === "weak_password") {
+    return "La contraseña es muy corta: usá al menos 6 caracteres.";
+  }
+  if (
+    mode === "signup" &&
+    (code === "user_already_exists" || text.includes("already registered") || text.includes("user already exists") || status === 422)
+  ) {
+    return "Ese correo ya está registrado. Iniciá sesión o probá con otro correo.";
+  }
+  if (
+    code === "invalid_credentials" ||
+    text.includes("invalid login credentials") ||
+    text.includes("email or password") ||
+    status === 400
+  ) {
+    return "Correo o contraseña incorrectos. Revisá los datos e intentá de nuevo.";
+  }
+  if (text.includes("email not confirmed") || code === "email_not_confirmed") {
+    return "Confirmá tu correo antes de iniciar sesión.";
+  }
+  if (text.includes("rate limit") || status === 429) {
+    return "Demasiados intentos. Esperá un momento y volvé a intentar.";
+  }
+  if (text.includes("failed to fetch") || text.includes("network") || text.includes("offline")) {
+    return "No se pudo conectar con el servidor. Revisá tu conexión e intentá de nuevo.";
+  }
+  return error?.message || "No se pudo completar la operación. Intentá de nuevo.";
+}
+
+async function handleAuthSubmit(ev) {
+  ev.preventDefault();
+  if (state.authBusy) return;
+
+  const email = $("auth-email").value.trim().toLowerCase();
+  const password = $("auth-password").value;
+  const mode = state.authMode;
+  clearAuthError();
+
+  if (!email) {
+    showAuthError("Ingresá tu correo electrónico.");
+    $("auth-email").setAttribute("aria-invalid", "true");
+    $("auth-email").focus();
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showAuthError("Ingresá un correo electrónico válido.");
+    $("auth-email").setAttribute("aria-invalid", "true");
+    $("auth-email").focus();
+    return;
+  }
+  if (!password) {
+    showAuthError("Ingresá tu contraseña.");
+    $("auth-password").setAttribute("aria-invalid", "true");
+    $("auth-password").focus();
+    return;
+  }
+  if (password.length < 6) {
+    showAuthError("La contraseña es muy corta: usá al menos 6 caracteres.");
+    $("auth-password").setAttribute("aria-invalid", "true");
+    $("auth-password").focus();
+    return;
+  }
+
+  state.authBusy = true;
+  const submit = $("auth-submit");
+  submit.disabled = true;
+  submit.classList.add("is-busy");
+  setStatus("conectando...");
+
+  try {
+    const result = mode === "signup"
+      ? await supabase.auth.signUp({ email, password })
+      : await supabase.auth.signInWithPassword({ email, password });
+
+    if (result.error) throw result.error;
+
+    if (!isEmailSession(result.data?.session)) {
+      // Confirmación de correo requerida: no hay sesión todavía.
+      setAuthMode("signin");
+      $("auth-email").value = email;
+      $("auth-password").value = "";
+      resetPasswordVisibility();
+      showAuthError("Cuenta creada. Revisá tu correo para confirmarla antes de iniciar sesión.", "info");
+      setStatus("sin sesión");
+      return;
+    }
+
+    await hydrateUser(result.data.session);
+    $("auth-password").value = "";
+    resetPasswordVisibility();
+    showToast(mode === "signup" ? "¡Cuenta creada! Bienvenido/a a Match Campus." : "¡Bienvenido/a de nuevo!", "success");
+  } catch (error) {
+    console.error("auth error:", error);
+    showAuthError(authErrorMessage(error, mode));
+    setStatus("sin sesión");
+    if (mode === "signup" && /ya está registrado/i.test($("auth-error").textContent)) {
+      $("auth-email").focus();
+    } else {
+      $("auth-password").focus();
+    }
+  } finally {
+    state.authBusy = false;
+    submit.disabled = false;
+    submit.classList.remove("is-busy");
+  }
+}
+
+async function handleSignOut() {
+  if (state.authBusy) return;
+  state.authBusy = true;
+  const btn = $("btn-sign-out");
+  btn.disabled = true;
+  try {
+    const { error } = await supabase.auth.signOut();
+    if (error) throw error;
+    handleSignedOut();
+    $("auth-email").value = "";
+    $("auth-password").value = "";
+    resetPasswordVisibility();
+    setAuthMode("signin");
+    showToast("Cerraste sesión.", "info");
+  } catch (error) {
+    console.error("signOut error:", error);
+    showToast("No se pudo cerrar sesión. Intentá de nuevo.", "error");
+  } finally {
+    state.authBusy = false;
+    btn.disabled = false;
+  }
 }
 
 /* -------------------------------------------------------
    Profile
 ------------------------------------------------------- */
 async function loadProfile() {
-  const userId = state.user.id;
+  const userId = state.user?.id;
+  if (!userId) return null;
   const { data, error } = await supabase
     .from("perfiles")
     .select("*")
     .eq("id", userId)
     .maybeSingle();
+
+  if (state.user?.id !== userId) return null;
 
   if (error) {
     console.error("loadProfile error:", error);
@@ -230,10 +483,12 @@ async function loadProfile() {
       .select("*")
       .eq("id", userId)
       .maybeSingle();
+    if (state.user?.id !== userId) return null;
     state.profile = normalizeProfile(retry || fresh);
     return state.profile;
   }
 
+  if (state.user?.id !== userId) return null;
   state.profile = normalizeProfile(created);
   return state.profile;
 }
@@ -325,13 +580,16 @@ async function saveProfile(ev) {
 
 function pulseStatus(text) {
   setStatus(text);
-  setTimeout(() => setStatus("en línea"), 1800);
+  setTimeout(() => {
+    if (!document.body.classList.contains("auth-required")) setStatus("en línea");
+  }, 1800);
 }
 /* -------------------------------------------------------
    Explore / Swipe
 ------------------------------------------------------- */
 async function loadExploreDeck() {
-  if (state.loadingExplore) return;
+  const userId = state.user?.id;
+  if (!userId || state.loadingExplore) return;
   state.loadingExplore = true;
 
   const loading = $("explore-loading");
@@ -345,8 +603,9 @@ async function loadExploreDeck() {
   const { data: likesData, error: likesError } = await supabase
     .from("likes")
     .select("destino_id")
-    .eq("origen_id", state.user.id);
+    .eq("origen_id", userId);
 
+  if (state.user?.id !== userId) return;
   if (likesError) {
     console.error("load likes error:", likesError);
   }
@@ -356,10 +615,11 @@ async function loadExploreDeck() {
   const { data: perfiles, error: perfilesError } = await supabase
     .from("perfiles")
     .select("id, apodo, carrera, avatar, bio, actualizado_en")
-    .neq("id", state.user.id)
+    .neq("id", userId)
     .order("actualizado_en", { ascending: false })
     .limit(100);
 
+  if (state.user?.id !== userId) return;
   state.loadingExplore = false;
   hide(loading);
 
@@ -560,6 +820,8 @@ async function copyToClipboard(text) {
    Matches list
 ------------------------------------------------------- */
 async function loadMatches({ silent = false } = {}) {
+  const userId = state.user?.id;
+  if (!userId) return;
   const loading = $("matches-loading");
   const empty = $("matches-empty");
   const list = $("matches-list");
@@ -575,8 +837,9 @@ async function loadMatches({ silent = false } = {}) {
   const { data: myLikes, error: myErr } = await supabase
     .from("likes")
     .select("destino_id")
-    .eq("origen_id", state.user.id);
+    .eq("origen_id", userId);
 
+  if (state.user?.id !== userId) return;
   if (myErr) {
     console.error("loadMatches myLikes error:", myErr);
     if (!silent) { hide(loading); show(empty); }
@@ -595,9 +858,10 @@ async function loadMatches({ silent = false } = {}) {
   const { data: reciprocal, error: recErr } = await supabase
     .from("likes")
     .select("origen_id")
-    .eq("destino_id", state.user.id)
+    .eq("destino_id", userId)
     .in("origen_id", likedIds);
 
+  if (state.user?.id !== userId) return;
   if (recErr) {
     console.error("loadMatches reciprocal error:", recErr);
     if (!silent) { hide(loading); show(empty); }
@@ -619,6 +883,7 @@ async function loadMatches({ silent = false } = {}) {
     .in("id", matchIds)
     .order("actualizado_en", { ascending: false });
 
+  if (state.user?.id !== userId) return;
   if (profErr) {
     console.error("loadMatches profiles error:", profErr);
     if (!silent) { hide(loading); show(empty); }
@@ -724,6 +989,22 @@ function switchTab(tabName) {
    Events
 ------------------------------------------------------- */
 function bindEvents() {
+  // Auth
+  document.querySelectorAll(".auth-tab").forEach((btn) => {
+    btn.addEventListener("click", () => setAuthMode(btn.dataset.authMode));
+  });
+  $("auth-form").addEventListener("submit", handleAuthSubmit);
+  $("auth-toggle-password").addEventListener("click", () => {
+    const input = $("auth-password");
+    const btn = $("auth-toggle-password");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.textContent = show ? "Ocultar" : "Ver";
+    btn.setAttribute("aria-label", show ? "Ocultar contraseña" : "Mostrar contraseña");
+    btn.setAttribute("aria-pressed", String(show));
+  });
+  $("btn-sign-out").addEventListener("click", handleSignOut);
+
   // Tabs
   document.querySelectorAll(".tab").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
@@ -770,28 +1051,22 @@ function bindEvents() {
 ------------------------------------------------------- */
 async function init() {
   bindEvents();
+  setAuthMode("signin");
   syncProfilePreview();
   updateBioCount();
+  setupAuthListener();
 
+  // Carga la sesión persistida al abrir/recargar; si no hay, muestra el formulario.
   try {
-    await ensureAuth();
-  } catch {
-    // Auth failed; keep UI usable but show message.
-    setStatus("sin conexión");
-    $("explore-loading").innerHTML = `<p class="empty-title">No se pudo conectar</p><p class="empty-sub">Revisá la URL y la key de Supabase en el archivo <code>.env</code> y recargá la página.</p>`;
-    return;
+    setStatus("conectando...");
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error) console.warn("getSession error:", error);
+    await hydrateUser(session);
+  } catch (error) {
+    console.error("init auth error:", error);
+    handleSignedOut();
+    showAuthError("No se pudo conectar con el servidor de autenticación. Recargá la página para intentar de nuevo.");
   }
-
-  // Load profile first (needed for preview & "my avatar" in match overlay)
-  await loadProfile();
-  populateProfileForm();
-
-  // Preload matches count in background
-  loadMatches({ silent: true });
-
-  // If user lands on explorar tab later we load on demand; default is perfil.
-  // But also prep the deck so "Explorar" feels instant.
-  loadExploreDeck();
 }
 
 init();
