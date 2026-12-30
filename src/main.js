@@ -7,12 +7,12 @@ import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY;
 
-// Persist and auto-refresh the email/password session across reloads.
+// Sesión efímera: cada apertura o recarga de Match Campus pide login de nuevo.
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
-    persistSession: true,
-    autoRefreshToken: true,
-    detectSessionInUrl: true,
+    persistSession: false,
+    autoRefreshToken: false,
+    detectSessionInUrl: false,
   },
 });
 
@@ -171,6 +171,33 @@ function hide(el) { el.classList.add("hidden"); }
    Auth (email + contraseña, sesión persistida)
 ------------------------------------------------------- */
 let hydrationInFlight = null;
+
+// Borra cualquier clave de sesión guardada (incluidos restos de versiones anteriores).
+function clearAuthStorage() {
+  try {
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+      for (let i = storage.length - 1; i >= 0; i--) {
+        const key = storage.key(i);
+        if (key && (key.includes("auth-token") || key.startsWith("sb-"))) {
+          storage.removeItem(key);
+        }
+      }
+    }
+  } catch (_) {
+    // Almacenamiento no disponible: la sesión en memoria igual se cierra.
+  }
+}
+
+// Al cerrar o desmontar la pantalla, se cierra la sesión local y se limpia el storage.
+function handlePageUnload() {
+  supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  clearAuthStorage();
+}
+
+function bindSessionCleanup() {
+  window.addEventListener("pagehide", handlePageUnload);
+  window.addEventListener("beforeunload", handlePageUnload);
+}
 
 function setAuthRequired(required) {
   document.body.classList.toggle("auth-required", required);
@@ -427,8 +454,9 @@ async function handleSignOut() {
   const btn = $("btn-sign-out");
   btn.disabled = true;
   try {
-    const { error } = await supabase.auth.signOut();
+    const { error } = await supabase.auth.signOut({ scope: "local" });
     if (error) throw error;
+    clearAuthStorage();
     handleSignedOut();
     $("auth-email").value = "";
     $("auth-password").value = "";
@@ -1092,14 +1120,22 @@ async function init() {
   setAuthMode("signin");
   syncProfilePreview();
   updateBioCount();
+  bindSessionCleanup();
+
+  // Siempre arrancar en la pantalla de acceso: limpiar restos de sesiones anteriores.
+  clearAuthStorage();
+  handleSignedOut();
   setupAuthListener();
 
-  // Carga la sesión persistida al abrir/recargar; si no hay, muestra el formulario.
   try {
-    setStatus("conectando...");
+    setStatus("sin sesión");
     const { data: { session }, error } = await supabase.auth.getSession();
     if (error) console.warn("getSession error:", error);
-    await hydrateUser(session);
+    if (session && !state.user) {
+      await supabase.auth.signOut({ scope: "local" });
+      clearAuthStorage();
+      handleSignedOut();
+    }
   } catch (error) {
     console.error("init auth error:", error);
     handleSignedOut();
