@@ -3,45 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>UNAHUR Swipe</title>
-    <meta name="description" content="Conectá con gente de la UNAHUR. Armá tu perfil, explorá y hacé match." />
+    <title>Match Campus</title>
+    <meta name="description" content="Match Campus: conectá con gente de la facu. Armá tu perfil, explorá y hacé match." />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
   </head>
   <body class="auth-required">
     <div id="app" class="app">
-      <header class="topbar">
-        <div class="brand">
-          <span class="brand-mark" aria-hidden="true">&#9829;</span>
-          <div class="brand-text">
-            <p class="brand-kicker">UNAHUR</p>
-            <h1 class="brand-title">SWIPE</h1>
+      <div class="app-header">
+        <header class="topbar">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">&#9829;</span>
+            <div class="brand-text">
+              <h1 class="brand-title">Match Campus</h1>
+            </div>
           </div>
-        </div>
-        <div class="topbar-actions">
-          <p class="brand-tag" id="status-pill">conectando...</p>
-          <button class="btn btn-ghost btn-small hidden" id="btn-sign-out" type="button">
-            <span class="btn-icon" aria-hidden="true">&#10140;</span> Cerrar sesi&#243;n
-          </button>
-        </div>
-      </header>
+          <div class="topbar-actions">
+            <p class="brand-tag" id="status-pill">conectando...</p>
+            <button class="btn btn-ghost btn-small hidden" id="btn-sign-out" type="button">
+              <span class="btn-icon" aria-hidden="true">&#10140;</span> Cerrar sesi&#243;n
+            </button>
+          </div>
+        </header>
 
-      <nav class="tabs" aria-label="Secciones">
-        <button class="tab active" data-tab="perfil" type="button">
-          <span class="tab-icon" aria-hidden="true">&#128100;</span>
-          <span class="tab-label">Mi Perfil</span>
-        </button>
-        <button class="tab" data-tab="explorar" type="button">
-          <span class="tab-icon" aria-hidden="true">&#128269;</span>
-          <span class="tab-label">Explorar</span>
-        </button>
-        <button class="tab" data-tab="matches" type="button">
-          <span class="tab-icon" aria-hidden="true">&#128172;</span>
-          <span class="tab-label">Matches</span>
-          <span class="badge" id="matches-badge" aria-label="cantidad de matches">0</span>
-        </button>
-      </nav>
+        <nav class="tabs" aria-label="Secciones">
+          <button class="tab active" data-tab="perfil" type="button">
+            <span class="tab-icon" aria-hidden="true">&#128100;</span>
+            <span class="tab-label">Perfil</span>
+          </button>
+          <button class="tab" data-tab="explorar" type="button">
+            <span class="tab-icon" aria-hidden="true">&#128269;</span>
+            <span class="tab-label">Explorar</span>
+          </button>
+          <button class="tab" data-tab="matches" type="button">
+            <span class="tab-icon" aria-hidden="true">&#128172;</span>
+            <span class="tab-label">Matches</span>
+            <span class="badge" id="matches-badge" aria-label="cantidad de matches">0</span>
+          </button>
+        </nav>
+      </div>
 
       <main class="main">
         <!-- ACCESO (email y contraseña) -->

@@ -1,5 +1,5 @@
 /* ===========================================
-   UNAHUR SWIPE - retro/pixel-art, mobile-first
+   MATCH CAMPUS - retro/pixel-art, mobile-first
    =========================================== */
 :root {
   /* Palette */
@@ -50,13 +50,16 @@
 
 html {
   font-size: 18px;
+  height: 100%;
+  overflow: hidden;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  min-height: 100vh;
+  height: 100%;
+  overflow: hidden;
   font-family: var(--font-body);
   font-size: 1.1rem;
   line-height: 1.35;
@@ -118,12 +121,27 @@ pre {
 ------------------------------------------- */
 .app {
   width: min(100%, 860px);
+  height: 100vh;
+  height: 100dvh;
   margin: 0 auto;
-  padding: 16px 14px 28px;
-  min-height: 100vh;
+  padding: 12px 14px 8px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+/* Cabecera fija arriba dentro del iframe; el contenido scrollea debajo */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--bg);
+  padding-bottom: 2px;
 }
 
 /* -------------------------------------------
@@ -133,8 +151,9 @@ pre {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 12px;
-  padding: 14px 14px 10px;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  padding: 12px 14px 10px;
   background: var(--paper);
   border: 3px solid var(--border);
   box-shadow: var(--shadow);
@@ -176,9 +195,10 @@ pre {
 
 .brand-title {
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
+  font-size: clamp(0.9rem, 2.7vw, 1.35rem);
+  line-height: 1.25;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
   color: var(--ink);
   text-shadow: 2px 2px 0 #ffd0e3;
 }
@@ -283,8 +303,12 @@ pre {
    Main / Panels
 ------------------------------------------- */
 .main {
-  flex: 1;
+  flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
 }
 
 .panel {
@@ -719,7 +743,7 @@ legend.field-label {
   pointer-events: none;
 }
 /* -------------------------------------------
-   Explore / Swipe card
+   Explore / Match card
 ------------------------------------------- */
 .explore-area {
   min-height: 420px;
@@ -933,7 +957,7 @@ legend.field-label {
   font-size: 1rem;
 }
 
-/* Swipe animations */
+/* Card animations */
 .swipe-card.swipe-in {
   animation: swipe-in 220ms ease-out;
 }
@@ -1279,11 +1303,12 @@ legend.field-label {
    Footer
 ------------------------------------------- */
 .footer {
+  flex: 0 0 auto;
   text-align: center;
-  padding: 10px 8px 4px;
+  padding: 6px 8px 2px;
   font-family: var(--font-pixel);
   font-size: 0.48rem;
-  line-height: 1.8;
+  line-height: 1.6;
   color: var(--ink-muted);
 }
 
@@ -1431,16 +1456,16 @@ body.auth-required .auth-gate {
 ------------------------------------------- */
 @media (min-width: 720px) {
   .app {
-    padding: 24px 20px 36px;
-    gap: 16px;
+    padding: 16px 20px 10px;
+    gap: 12px;
   }
 
   .topbar {
-    padding: 16px 20px 14px;
+    padding: 14px 20px 12px;
   }
 
   .brand-title {
-    font-size: 1.7rem;
+    font-size: 1.45rem;
   }
 
   .tab {
@@ -1460,7 +1485,7 @@ body.auth-required .auth-gate {
 
   .avatar-preview-card {
     position: sticky;
-    top: 16px;
+    top: 8px;
   }
 
   .swipe-card-inner {
@@ -1474,15 +1499,15 @@ body.auth-required .auth-gate {
 
 @media (max-width: 520px) {
   .app {
-    padding: 10px 10px 22px;
-    gap: 10px;
+    padding: 8px 10px 6px;
+    gap: 8px;
   }
 
   .topbar {
-    padding: 12px 10px;
+    padding: 10px 10px;
     align-items: flex-start;
     flex-direction: column;
-    gap: 10px;
+    gap: 8px;
   }
 
   .brand-tag {
@@ -1490,7 +1515,7 @@ body.auth-required .auth-gate {
   }
 
   .brand-title {
-    font-size: 1.2rem;
+    font-size: 0.95rem;
   }
 
   .tabs {

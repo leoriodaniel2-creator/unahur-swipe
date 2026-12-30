@@ -174,7 +174,10 @@ let hydrationInFlight = null;
 function setAuthRequired(required) {
   document.body.classList.toggle("auth-required", required);
   $("btn-sign-out").classList.toggle("hidden", required);
-  if (required) setStatus("sin sesión");
+  if (required) {
+    setStatus("sin sesión");
+    document.querySelector(".main").scrollTop = 0;
+  }
 }
 
 function isEmailSession(session) {
@@ -265,11 +268,15 @@ async function hydrateUser(session) {
 
   hydrationInFlight = (async () => {
     state.hydratedUserId = user.id;
-    await loadProfile();
+    const profile = await loadProfile();
     if (state.user?.id !== user.id) return;
+    // No sobrescribas campos existentes del perfil al rehidratar la sesión.
     populateProfileForm();
     loadMatches({ silent: true });
     loadExploreDeck();
+    if (profile && hasSavedProfile(profile)) {
+      switchTab("explorar");
+    }
   })().finally(() => { hydrationInFlight = null; });
 
   return hydrationInFlight;
@@ -459,7 +466,7 @@ async function loadProfile() {
     return state.profile;
   }
 
-  // Create a default profile row for this anonymous user.
+  // Create a default empty profile row for this user.
   const fresh = {
     id: userId,
     apodo: "",
@@ -491,6 +498,11 @@ async function loadProfile() {
   if (state.user?.id !== userId) return null;
   state.profile = normalizeProfile(created);
   return state.profile;
+}
+
+function hasSavedProfile(profile) {
+  // El perfil se considera guardado cuando tiene apodo (campo obligatorio al guardar).
+  return !!(profile && profile.apodo && profile.apodo.trim().length > 0);
 }
 
 function populateProfileForm() {
@@ -574,6 +586,8 @@ async function saveProfile(ev) {
 
   state.profile = normalizeProfile(data);
   syncProfilePreview();
+  // Después de guardar, pasá directo a Explorar y ocultá el formulario de edición.
+  switchTab("explorar");
   showToast("Perfil guardado \u2713", "success");
   pulseStatus("guardado");
 }
@@ -973,6 +987,7 @@ function switchTab(tabName) {
   document.querySelectorAll(".panel").forEach((panel) => {
     panel.classList.toggle("active", panel.dataset.panel === tabName);
   });
+  document.querySelector(".main").scrollTop = 0;
 
   // Lazy-load per tab
   if (tabName === "explorar") {
