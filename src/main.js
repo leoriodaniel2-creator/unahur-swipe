@@ -7,7 +7,7 @@ import { createClient } from "@supabase/supabase-js";
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 const SUPABASE_KEY = import.meta.env.VITE_SUPABASE_KEY;
 
-// Sesión efímera: cada apertura o recarga de Match Campus pide login de nuevo.
+// Sesión efímera estricta: nunca persiste entre recargas o aperturas de modal.
 const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: {
     persistSession: false,
@@ -190,13 +190,40 @@ function clearAuthStorage() {
 
 // Al cerrar o desmontar la pantalla, se cierra la sesión local y se limpia el storage.
 function handlePageUnload() {
-  supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  try {
+    supabase.auth.signOut({ scope: "local" }).catch(() => {});
+  } catch (_) {}
   clearAuthStorage();
 }
 
+function notifyParentClosed() {
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ source: "unahur-swipe", type: "MATCH_CAMPUS_CLOSE" }, "*");
+      window.parent.postMessage({ source: "unahur-swipe", type: "SWIPE_CLOSE" }, "*");
+    }
+  } catch (_) {}
+}
+
 function bindSessionCleanup() {
-  window.addEventListener("pagehide", handlePageUnload);
-  window.addEventListener("beforeunload", handlePageUnload);
+  window.addEventListener("pagehide", () => {
+    handlePageUnload();
+    notifyParentClosed();
+  });
+  window.addEventListener("beforeunload", () => {
+    handlePageUnload();
+    notifyParentClosed();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      handlePageUnload();
+    }
+  });
+  window.addEventListener("message", (event) => {
+    if (event.data && typeof event.data === "object" && event.data.type === "MATCH_CAMPUS_CLOSE") {
+      handlePageUnload();
+    }
+  });
 }
 
 function setAuthRequired(required) {
@@ -1122,25 +1149,15 @@ async function init() {
   updateBioCount();
   bindSessionCleanup();
 
-  // Siempre arrancar en la pantalla de acceso: limpiar restos de sesiones anteriores.
+  // Limpieza estricta inicial: forzar siempre login al cargar o recargar.
   clearAuthStorage();
+  try {
+    await supabase.auth.signOut({ scope: "local" });
+  } catch (_) {}
   handleSignedOut();
   setupAuthListener();
 
-  try {
-    setStatus("sin sesión");
-    const { data: { session }, error } = await supabase.auth.getSession();
-    if (error) console.warn("getSession error:", error);
-    if (session && !state.user) {
-      await supabase.auth.signOut({ scope: "local" });
-      clearAuthStorage();
-      handleSignedOut();
-    }
-  } catch (error) {
-    console.error("init auth error:", error);
-    handleSignedOut();
-    showAuthError("No se pudo conectar con el servidor de autenticación. Recargá la página para intentar de nuevo.");
-  }
+  setStatus("sin sesión");
 }
 
 init();
