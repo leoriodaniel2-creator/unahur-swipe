@@ -458,7 +458,7 @@ async function handleAuthSubmit(ev) {
     await hydrateUser(result.data.session);
     $("auth-password").value = "";
     resetPasswordVisibility();
-    showToast(mode === "signup" ? "¡Cuenta creada! Bienvenido/a a Match Campus." : "¡Bienvenido/a de nuevo!", "success");
+    showToast(mode === "signup" ? "¡Cuenta creada! Bienvenido/a a MatchCampus." : "¡Bienvenido/a de nuevo!", "success");
   } catch (error) {
     console.error("auth error:", error);
     showAuthError(authErrorMessage(error, mode));
