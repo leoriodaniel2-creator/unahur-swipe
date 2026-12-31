@@ -331,9 +331,8 @@ async function hydrateUser(session) {
     populateProfileForm();
     loadMatches({ silent: true });
     loadExploreDeck();
-    if (profile && hasSavedProfile(profile)) {
-      switchTab("explorar");
-    }
+    // Tras iniciar sesión se entra siempre directo a Explorar (perfil y matches quedan ocultos).
+    switchTab("explorar");
   })().finally(() => { hydrationInFlight = null; });
 
   return hydrationInFlight;
